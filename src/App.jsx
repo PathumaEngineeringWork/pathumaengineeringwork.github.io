@@ -279,24 +279,98 @@ function GalleryModal({ item, onClose }) {
   const prev = () => setActive(i => (i - 1 + total) % total);
   const next = () => setActive(i => (i + 1) % total);
 
-  // Latest handlers for the keyboard listener (total changes once the list has loaded)
+  // Touch / pointer swipe state for mobile and desktop dragging
+  const [dragX, setDragX] = useState(0);
+  const [isDragging, setIsDragging] = useState(false);
+  const pointerDownOnBackdropRef = useRef(false);
+  const gestureRef = useRef({
+    active: false,
+    pointerId: null,
+    startX: 0,
+    startY: 0,
+    startTime: 0,
+    locked: null,
+    didDrag: false
+  });
+
+  // Latest handlers for keyboard and swipe listeners (total changes once the list has loaded)
   const keys = useRef({});
-  keys.current = { prev, next, onClose };
+  useEffect(() => {
+    keys.current = { prev, next, onClose, total };
+  });
   useEffect(() => {
     const k = e => {
       if (e.key === 'ArrowLeft') keys.current.prev();
       if (e.key === 'ArrowRight') keys.current.next();
       if (e.key === 'Escape') keys.current.onClose();
     };
+    const onPointerMove = e => {
+      const g = gestureRef.current;
+      if (!g.active || e.pointerId !== g.pointerId) return;
+      const dx = e.clientX - g.startX;
+      const dy = e.clientY - g.startY;
+      if (g.locked === null) {
+        if (Math.abs(dx) < 6 && Math.abs(dy) < 6) return;
+        if (Math.abs(dy) > Math.abs(dx) * 1.2) {
+          g.locked = 'y';
+          return;
+        }
+        g.locked = 'x';
+        g.didDrag = true;
+        setIsDragging(true);
+      }
+      if (g.locked === 'x') {
+        setDragX(keys.current.total > 1 ? dx : dx * 0.2);
+      }
+    };
+    const onPointerEnd = e => {
+      const g = gestureRef.current;
+      if (!g.active || e.pointerId !== g.pointerId) return;
+      const dx = e.clientX - g.startX;
+      const dt = Math.max(1, Date.now() - g.startTime);
+      const velocity = Math.abs(dx) / dt;
+      const wasHorizontal = g.locked === 'x';
+      g.active = false;
+      g.pointerId = null;
+      g.locked = null;
+      setIsDragging(false);
+      setDragX(0);
+      if (e.type === 'pointerup' && wasHorizontal && keys.current.total > 1) {
+        if (Math.abs(dx) > 45 || (Math.abs(dx) > 20 && velocity > 0.35)) {
+          if (dx < 0) keys.current.next();
+          else keys.current.prev();
+        }
+      }
+    };
     window.addEventListener('keydown', k);
+    window.addEventListener('pointermove', onPointerMove);
+    window.addEventListener('pointerup', onPointerEnd);
+    window.addEventListener('pointercancel', onPointerEnd);
     // Stop the page behind the popup from scrolling (smoother on phones)
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
     return () => {
       window.removeEventListener('keydown', k);
+      window.removeEventListener('pointermove', onPointerMove);
+      window.removeEventListener('pointerup', onPointerEnd);
+      window.removeEventListener('pointercancel', onPointerEnd);
       document.body.style.overflow = prevOverflow;
     };
   }, []);
+
+  const handleStagePointerDown = e => {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    if (gestureRef.current.active) return;
+    gestureRef.current = {
+      active: true,
+      pointerId: e.pointerId,
+      startX: e.clientX,
+      startY: e.clientY,
+      startTime: Date.now(),
+      locked: null,
+      didDrag: false
+    };
+  };
 
   const fanStyle = idx => {
     const offset = idx - active;
@@ -306,24 +380,46 @@ function GalleryModal({ item, onClose }) {
     const scale = [1, 0.78, 0.6][abs];
     const z = [10, 7, 4][abs];
     const op = [1, 0.75, 0.45][abs];
-    return { transform: `translateX(${trans}px) rotate(${rot}deg) scale(${scale})`, zIndex: z, opacity: op, cursor: abs === 0 ? 'default' : 'pointer' };
+    const dragOffset = dragX * (abs === 0 ? 1 : abs === 1 ? 0.5 : 0.25);
+    const dragRot = abs === 0 ? dragX * 0.03 : 0;
+    return {
+      transform: `translateX(${trans + dragOffset}px) rotate(${rot + dragRot}deg) scale(${scale})`,
+      zIndex: z,
+      opacity: op,
+      cursor: abs === 0 ? (isDragging ? 'grabbing' : 'grab') : 'pointer',
+      transition: isDragging ? 'none' : undefined
+    };
   };
 
   return (
-    <div className="gallery-backdrop" onClick={onClose}>
+    <div
+      className="gallery-backdrop"
+      onPointerDown={e => { pointerDownOnBackdropRef.current = e.target === e.currentTarget; }}
+      onClick={e => {
+        if (pointerDownOnBackdropRef.current && e.target === e.currentTarget) {
+          onClose();
+        }
+        pointerDownOnBackdropRef.current = false;
+      }}
+    >
       <div className="gallery-modal" onClick={e => e.stopPropagation()}>
         <button className="gallery-close-btn" onClick={onClose} aria-label="Close"><X size={24} /></button>
         <div className="gallery-header">
           <span className="gallery-label font-mono">{item.code}</span>
           <span className="gallery-counter font-mono">{String(active + 1).padStart(2, '0')} / {String(total).padStart(2, '0')}</span>
         </div>
-        <div className="gallery-fan-stage">
+        <div className="gallery-fan-stage" onPointerDown={handleStagePointerDown}>
           {entries.map((entry, i) => {
             const abs = Math.abs(i - active);
             // Only the 5 photos you can actually see are in the page. Hidden ones are not downloaded.
             if (abs > 2) return null;
             return (
-              <div key={entry.n} className={`gallery-polaroid ${i === active ? 'gallery-polaroid--active' : ''}`} style={fanStyle(i)} onClick={() => i !== active && setActive(i)}>
+              <div
+                key={entry.n}
+                className={`gallery-polaroid ${i === active ? 'gallery-polaroid--active' : ''}`}
+                style={fanStyle(i)}
+                onClick={() => !gestureRef.current.didDrag && i !== active && setActive(i)}
+              >
                 <div className="gallery-polaroid-img-wrap">
                   <OptImage
                     entry={entry}
@@ -358,8 +454,23 @@ export default function App() {
   // Current active hero slide index (0 to 4)
   const [currentSlide, setCurrentSlide] = useState(0);
   const [isAutoPlaying, setIsAutoPlaying] = useState(true);
-  // State for selected product modal
+  // State for selected product modal and browser history tracking for back-button close
   const [selectedProduct, setSelectedProduct] = useState(null);
+  const modalTokenCounterRef = useRef(0);
+  const activeModalTokenRef = useRef(null);
+
+  useEffect(() => {
+    const onPopState = (e) => {
+      const stateToken = e.state ? e.state.galleryModalToken : undefined;
+      if (activeModalTokenRef.current !== null && stateToken !== activeModalTokenRef.current) {
+        activeModalTokenRef.current = null;
+        setSelectedProduct(null);
+      }
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
+
   // Hero slideshow: the first photo loads with top priority; the others are added right after
   // it, so they never compete with it for bandwidth on a slow connection.
   const [heroWarm, setHeroWarm] = useState(false);
@@ -379,7 +490,21 @@ export default function App() {
     if (item.id === 'free-1' || item.id === 'free-2') {
       return;
     }
+    if (activeModalTokenRef.current === null) {
+      const token = ++modalTokenCounterRef.current;
+      activeModalTokenRef.current = token;
+      window.history.pushState({ ...(window.history.state || {}), galleryModalToken: token }, '');
+    }
     setSelectedProduct(item);
+  };
+
+  // Close popup from UI controls (X button, backdrop click, Escape) and pop the modal history entry
+  const closeProductModal = () => {
+    setSelectedProduct(null);
+    if (activeModalTokenRef.current !== null) {
+      activeModalTokenRef.current = null;
+      window.history.back();
+    }
   };
 
   // Once the main photos are in, quietly fetch the (tiny) gallery list so galleries open instantly
@@ -498,16 +623,11 @@ export default function App() {
             <h2 className="cast-sub-text font-display"><b>ENGINEERING WORK</b></h2>
           </div>
 
-          {/* Bottom Row: 2 Clean Paragraph Columns (No highlight boxes, company name used once) */}
+          {/* Bottom Row: Single Centered Intro Paragraph */}
           <div className="hero-bottom-text-row">
             <div className="hero-text-col">
               <p>
-                With 20+ years of ironwork experience, Pathuma Engineering Work crafts custom iron gates, security grills, hand railings, and antique-style decorative designs for homes, hotels, and companies. Based in Ragama and serving clients islandwide, every piece is built to the customer's exact measurements — not adjusted after the fact.
-              </p>
-            </div>
-            <div className="hero-text-col">
-              <p>
-                Engineered with heavy-duty steel, Calsibal roofing sheets, and precision-fabricated aluminum, our work is finished with anti-rust coating and built to hold up against Sri Lanka's climate. From a single custom logo cutout to a full structural steel job, we handle design, fabrication, and installation from our Ragama workshop to any district in the country.
+                With over 20 years of experience, Pathuma Engineering Work crafts custom iron gates, security grills, railings, and decorative designs for homes, hotels, and businesses. Operating from Ragama and serving clients islandwide, we build every piece to your exact measurements from the start using heavy-duty steel or aluminum, every project receives an anti-rust finish built.
               </p>
             </div>
           </div>
@@ -698,7 +818,7 @@ export default function App() {
       </footer>
 
       {/* DETAIL MODAL POPUP FOR COLLECTION PRODUCTS */}
-      {selectedProduct && <GalleryModal item={selectedProduct} onClose={() => setSelectedProduct(null)} />}
+      {selectedProduct && <GalleryModal item={selectedProduct} onClose={closeProductModal} />}
     </div>
   );
 }

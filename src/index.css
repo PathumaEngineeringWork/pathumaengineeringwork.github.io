@@ -327,14 +327,13 @@ button {
   font-family: var(--font-display);
 }
 
-/* Bottom Row: 2 Clean Paragraph Columns (No highlight boxes, company name used once) */
+/* Bottom Row: Single Centered Paragraph */
 .hero-bottom-text-row {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 5rem;
-  margin-top: 1.5rem;
+  margin: 1.5rem auto 0;
   padding-top: 2rem;
-  max-width: 1100px;
+  width: 100%;
+  max-width: 820px;
+  text-align: center;
 }
 
 .hero-text-col p {
@@ -1088,10 +1087,6 @@ button {
 }
 
 @media (max-width: 850px) {
-  .hero-bottom-text-row {
-    grid-template-columns: 1fr;
-    gap: 1.25rem;
-  }
   .social-section, .about-section, .footer-section {
     padding: 2rem 1rem;
   }
@@ -1125,6 +1120,8 @@ button {
   align-items: center;
   justify-content: center;
   padding: 2rem;
+  overflow: hidden;
+  overscroll-behavior: contain;
 }
 .gallery-modal {
   position: relative;
@@ -1175,6 +1172,9 @@ button {
   align-items: center;
   justify-content: center;
   perspective: 1200px;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
 }
 .gallery-polaroid {
   position: absolute;
@@ -1197,6 +1197,9 @@ button {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-user-drag: none;
 }
 .gallery-nav {
   display: flex;
