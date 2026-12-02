@@ -563,6 +563,12 @@ button {
   display: flex;
   flex-direction: column;
   gap: 1.2rem;
+  cursor: default;
+}
+
+.collection-card.quote-card:hover {
+  background-color: #080808;
+  border-color: rgba(255, 255, 255, 0.02);
 }
 
 .quote-title {

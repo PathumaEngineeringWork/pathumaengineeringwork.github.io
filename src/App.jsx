@@ -217,18 +217,12 @@ const COLLECTION_ITEMS = [
     subquote: 'SPECIAL PROMOTIONAL PRICING FOR HOTEL & COMMERCIAL COMPLEX PROJECTS'
   },
   {
-    id: 'free-1',
-    code: 'FREE SITE VISITS ',
-    badgeLeft: 'NOW!',
-    badgeRight: 'FREE',
-    img: manifest.cards['site-visit'],
+    isQuote: true,
+    quote: 'FREE SITE VISITS'
   },
   {
-    id: 'free-2',
-    code: 'FREE QUOTATIONS ',
-    badgeLeft: 'NOW!',
-    badgeRight: 'FREE',
-    img: manifest.cards['quotations'],
+    isQuote: true,
+    quote: 'FREE QUOTATIONS'
   },
   {
     id: '06',
@@ -648,7 +642,7 @@ export default function App() {
             }
 
             return (
-              <div key={item.id} className="collection-card" onClick={() => handleItemClick(item)} style={{ cursor: (item.id === 'free-1' || item.id === 'free-2') ? 'default' : 'pointer' }}>
+              <div key={item.id} className="collection-card" onClick={() => handleItemClick(item)} style={{ cursor: 'pointer' }}>
                 <div className="card-top-row">
                   <span className="card-badge-left font-mono">{item.badgeLeft}</span>
                   {item.badgeRight && <span className="card-badge-right font-mono">{item.badgeRight}</span>}
@@ -661,10 +655,7 @@ export default function App() {
 
                 <div className="card-bottom-info">
                   <span className="card-see-now font-mono">
-                    {/* Hide "See Now" for free items */}
-                    {(item.id !== 'free-1' && item.id !== 'free-2') && (
-                      <>See Now <ArrowUpRight size={10} /></>
-                    )}
+                    See Now <ArrowUpRight size={10} />
                   </span>
                   <h3 className="card-item-title font-display">{item.code}</h3>
                   <span className="card-item-category">{item.displayCategory}</span>
