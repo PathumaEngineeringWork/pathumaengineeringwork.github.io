@@ -211,7 +211,7 @@ button {
 }
 
 .cast-main-text {
-  font-size: clamp(1.6rem, 7.5vw, 9.8rem);
+  font-size: clamp(1.15rem, 7.5vw, 9.8rem);
   font-weight: 300;
   line-height: 0.85;
   text-transform: uppercase;
@@ -225,15 +225,18 @@ button {
   flex: 1;
   height: 1px;
   background-color: rgba(255, 255, 255, 0.4);
-  min-width: 15px;
+  min-width: 10px;
 }
 
 .cast-subtitle-text {
-  font-size: clamp(0.46rem, 0.95vw, 0.82rem);
+  font-size: clamp(0.48rem, 0.95vw, 0.82rem);
   color: rgba(255, 255, 255, 0.5);
-  letter-spacing: 0.08em;
+  letter-spacing: clamp(0.03em, 0.08vw, 0.08em);
+  line-height: 1.35;
   text-transform: uppercase;
-  white-space: nowrap;
+  white-space: normal;
+  max-width: 100%;
+  overflow-wrap: break-word;
 }
 
 .hero-center-image-frame {
@@ -317,7 +320,7 @@ button {
 }
 
 .cast-sub-text {
-  font-size: clamp(1.4rem, 6.2vw, 8.2rem);
+  font-size: clamp(1.1rem, 6.2vw, 8.2rem);
   font-weight: 300;
   text-transform: uppercase;
   color: #eaeaea;
