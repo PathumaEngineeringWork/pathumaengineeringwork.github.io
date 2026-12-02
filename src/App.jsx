@@ -148,8 +148,8 @@ const COLLECTION_ITEMS = [
   },
   {
     isQuote: true,
-    quote: 'NEW IN 2026',
-    subquote: 'EXPLORE OUR LATEST ARCHITECTURAL IRONWORKS & STAINLESS FABRICATIONS'
+    quote: 'NOW PROMO',
+    subquote: 'SPECIAL PROMOTIONAL PRICING FOR HOTEL & COMMERCIAL COMPLEX PROJECTS'
   },
   {
     id: '02',
@@ -212,19 +212,6 @@ const COLLECTION_ITEMS = [
     description: 'Premium black aluminum framework for modern shop fronts, office partitions, and luxury residential windows.'
   },
   {
-    isQuote: true,
-    quote: 'NOW PROMO',
-    subquote: 'SPECIAL PROMOTIONAL PRICING FOR HOTEL & COMMERCIAL COMPLEX PROJECTS'
-  },
-  {
-    isQuote: true,
-    quote: 'FREE SITE VISITS'
-  },
-  {
-    isQuote: true,
-    quote: 'FREE QUOTATIONS'
-  },
-  {
     id: '06',
     code: 'LOGO & SIGNAGE CUTTING',
     category: 'iron roofing',
@@ -238,6 +225,10 @@ const COLLECTION_ITEMS = [
       Testing: 'Load Bearing Certified'
     },
     description: 'Industrial grade iron roofing truss designed for factories, warehouses, and large vehicle garages.'
+  },
+  {
+    isQuote: true,
+    quote: 'FREE SITE VISITS & FREE QUOTATIONS'
   },
   {
     id: '07',

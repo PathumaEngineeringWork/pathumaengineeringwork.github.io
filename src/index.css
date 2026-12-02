@@ -430,11 +430,12 @@ button {
 .collection-card {
   position: relative;
   background-color: #0c0c0c;
-  padding: clamp(0.8rem, 1.8vw, 1.8rem);
+  padding: clamp(0.5rem, 1.8vw, 1.8rem);
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   aspect-ratio: 0.72;
+  min-width: 0;
   overflow: hidden;
   border-radius: clamp(8px, 1.2vw, 16px);
   border: 1px solid rgba(255, 255, 255, 0.03);
@@ -456,7 +457,7 @@ button {
 
 .card-badge-left,
 .card-badge-right {
-  font-size: clamp(0.55rem, 1vw, 0.75rem);
+  font-size: clamp(0.45rem, 1vw, 0.75rem);
   font-family: var(--font-mono);
   color: #fff;
   opacity: 0.85;
@@ -499,13 +500,15 @@ button {
   z-index: 2;
   display: flex;
   flex-direction: column;
-  gap: clamp(0.2rem, 0.6vw, 0.4rem);
+  gap: clamp(0.15rem, 0.6vw, 0.4rem);
+  width: 100%;
+  min-width: 0;
 }
 
 .card-see-now {
-  font-size: clamp(0.5rem, 0.9vw, 0.68rem);
+  font-size: clamp(0.42rem, 0.9vw, 0.68rem);
   text-transform: uppercase;
-  letter-spacing: 0.15em;
+  letter-spacing: clamp(0.06em, 0.15vw, 0.15em);
   color: var(--text-muted);
   display: flex;
   align-items: center;
@@ -536,20 +539,23 @@ button {
 }
 
 .card-item-title {
-  font-size: clamp(0.72rem, 1.4vw, 1.25rem);
+  font-size: clamp(0.54rem, 1.4vw, 1.25rem);
   font-weight: 500;
   text-transform: uppercase;
   letter-spacing: 0.02em;
   color: #fff;
   margin-top: 0.15rem;
   line-height: 1.2;
+  overflow-wrap: break-word;
 }
 
 .card-item-category {
-  font-size: clamp(0.52rem, 0.9vw, 0.72rem);
+  font-size: clamp(0.42rem, 0.9vw, 0.72rem);
   color: #888;
   font-style: italic;
   text-transform: capitalize;
+  line-height: 1.3;
+  overflow-wrap: break-word;
 }
 
 /* Feature Quote Cards matching second screenshot layout */
@@ -559,10 +565,10 @@ button {
   text-align: center;
   background-color: #080808;
   border: 1px solid rgba(255, 255, 255, 0.02);
-  padding: 2rem 1.5rem;
+  padding: clamp(0.5rem, 2vw, 2rem) clamp(0.4rem, 1.5vw, 1.5rem);
   display: flex;
   flex-direction: column;
-  gap: 1.2rem;
+  gap: clamp(0.35rem, 1.2vw, 1.2rem);
   cursor: default;
 }
 
@@ -572,22 +578,25 @@ button {
 }
 
 .quote-title {
-  font-size: clamp(1rem, 1.8vw, 1.7rem);
+  font-size: clamp(0.56rem, 1.8vw, 1.7rem);
   font-weight: 800;
   text-transform: uppercase;
-  letter-spacing: 0.06em;
+  letter-spacing: clamp(0.02em, 0.08vw, 0.06em);
   color: #fff;
-  line-height: 1.2;
+  line-height: 1.25;
+  max-width: 100%;
+  overflow-wrap: break-word;
 }
 
 .quote-subtitle {
-  font-size: clamp(0.55rem, 0.9vw, 0.75rem);
+  font-size: clamp(0.4rem, 0.9vw, 0.75rem);
   color: #888;
   text-transform: uppercase;
-  letter-spacing: 0.12em;
-  line-height: 1.6;
-  max-width: 90%;
+  letter-spacing: clamp(0.04em, 0.12vw, 0.12em);
+  line-height: 1.45;
+  max-width: 100%;
   margin: 0 auto;
+  overflow-wrap: break-word;
 }
 
 /* Our Social Section */
@@ -1240,6 +1249,15 @@ button {
 }
 
 @media (max-width: 768px) {
+  .collection-section {
+    padding: 0.75rem 0.5rem;
+  }
+  .collection-grid {
+    gap: 6px;
+  }
+  .collection-card {
+    aspect-ratio: 0.64;
+  }
   .gallery-polaroid {
     width: clamp(220px, 70vw, 320px);
   }
